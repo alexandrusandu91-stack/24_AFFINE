@@ -29,7 +29,7 @@ def toate_cheile(m):
 
 
 def _transforma(text, functie, alfabet):
-    """Aplica functia pe codul fiecarei litere; pastreaza restul si majusculele."""
+    """Aplica functia pe codul fiecarei litere; restul nu se schimba."""
     rezultat = []
     for caracter in alfabet.pregateste(text):
         x = alfabet.cod(caracter)
@@ -49,4 +49,5 @@ def cripteaza(text, a, b, alfabet=LATIN26):
 def decripteaza(text, a, b, alfabet=LATIN26):
     valideaza_cheia(a, b, alfabet.m)
     a_invers = invers_modular(a, alfabet.m)
-    return _transforma(text, lambda y: a_invers * (y - b) % alfabet.m, alfabet)
+    m = alfabet.m
+    return _transforma(text, lambda y: a_invers * (y - b) % m, alfabet)

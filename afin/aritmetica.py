@@ -24,7 +24,8 @@ def invers_modular(a, m):
     """Inversul lui a modulo m. Exista doar daca cmmdc(a, m) = 1."""
     d, s, _ = euclid_extins(a % m, m)
     if d != 1:
-        raise ValueError(f"{a} nu are invers modulo {m}: cmmdc({a}, {m}) = {d}")
+        raise ValueError(
+            f"{a} nu are invers modulo {m}: cmmdc({a}, {m}) = {d}")
     return s % m
 
 

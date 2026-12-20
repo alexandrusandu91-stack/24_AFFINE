@@ -13,22 +13,25 @@ Candidat = namedtuple("Candidat", "scor a b text")
 def _scor_cheie(aparitii_cifrate, a, b, asteptate):
     """Scorul textului decriptat cu (a, b), fara a decripta efectiv.
 
-    Litera clara x apare de atatea ori de cate ori apare a*x + b in textul
-    cifrat, deci e suficient sa rearanjam numaratorile.
+    Litera clara x apare de atatea ori de cate ori apare a*x + b in
+    textul cifrat, deci e suficient sa rearanjam numaratorile.
     """
     m = len(aparitii_cifrate)
-    aparitii_clare = [aparitii_cifrate[(a * x + b) % m] for x in range(m)]
+    aparitii_clare = [aparitii_cifrate[(a * x + b) % m]
+                      for x in range(m)]
     return chi_patrat(aparitii_clare, asteptate)
 
 
-def ordoneaza_cheile(text_cifrat, chei, limba="ro", alfabet=LATIN26, top=5):
+def ordoneaza_cheile(text_cifrat, chei, limba="ro", alfabet=LATIN26,
+                     top=5):
     """Primele `top` chei din lista, dupa scorul chi-patrat crescator."""
     coduri = alfabet.coduri(text_cifrat)
     if not coduri:
-        raise ValueError("textul cifrat nu contine nicio litera din alfabet")
+        raise ValueError("textul cifrat nu contine litere din alfabet")
     asteptate = frecvente_limba(limba, alfabet)
     aparitii = numara_litere(coduri, alfabet.m)
-    scoruri = sorted((_scor_cheie(aparitii, a, b, asteptate), a, b) for a, b in chei)
+    scoruri = sorted((_scor_cheie(aparitii, a, b, asteptate), a, b)
+                     for a, b in chei)
     return [
         Candidat(scor, a, b, decripteaza(text_cifrat, a, b, alfabet))
         for scor, a, b in scoruri[:top]
@@ -47,7 +50,7 @@ def chei_din_doua_perechi(x1, y1, x2, y2, m):
     a*x1 + b = y1 si a*x2 + b = y2  =>  a*(x1 - x2) = y1 - y2 (mod m).
     """
     if x1 % m == x2 % m:
-        raise ValueError("cele doua litere clare trebuie sa fie diferite")
+        raise ValueError("literele clare trebuie sa fie diferite")
     valori = rezolva_congruenta(x1 - x2, y1 - y2, m)
     return [(a, (y1 - a * x1) % m) for a in valori if cmmdc(a, m) == 1]
 
@@ -64,16 +67,17 @@ def perechi_litere(clar, cifrat, alfabet=LATIN26):
 def text_clar_cunoscut(clar, cifrat, alfabet=LATIN26):
     """Atac known-plaintext. Intoarce lista cheilor compatibile.
 
-    Alege perechea de litere cu cmmdc(x1 - x2, m) minim, ca sa existe cat mai
-    putine solutii, apoi verifica fiecare cheie pe toate perechile cunoscute.
+    Alege perechea de litere cu cmmdc(x1 - x2, m) minim, ca sa existe cat
+    mai putine solutii, apoi verifica fiecare cheie pe toate perechile.
     """
     m = alfabet.m
     perechi = perechi_litere(clar, cifrat, alfabet)
-    optiuni = [(p, q) for i, p in enumerate(perechi) for q in perechi[i + 1:]
-               if p[0] != q[0]]
+    optiuni = [(p, q) for i, p in enumerate(perechi)
+               for q in perechi[i + 1:] if p[0] != q[0]]
     if not optiuni:
-        raise ValueError("sunt necesare cel putin doua litere clare diferite")
-    (x1, y1), (x2, y2) = min(optiuni, key=lambda pq: cmmdc(pq[0][0] - pq[1][0], m))
+        raise ValueError("sunt necesare doua litere clare diferite")
+    (x1, y1), (x2, y2) = min(
+        optiuni, key=lambda pq: cmmdc(pq[0][0] - pq[1][0], m))
     chei = chei_din_doua_perechi(x1, y1, x2, y2, m)
     return [(a, b) for a, b in chei
             if all((a * x + b) % m == y for x, y in perechi)]
